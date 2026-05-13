@@ -30,30 +30,6 @@ A robust, real-time messaging web application built with Go, WebSockets, and Pos
 - HTML5, CSS3 (Flexbox/Grid, Custom Variables)
 - Vanilla JavaScript (Fetch API, WebSocket API)
 
-## 📂 Project Structure
-
-\`\`\`text
-.
-├── database/
-│ └── db.go # Database connection and GORM auto-migrations
-├── handlers/
-│ ├── auth.go # Login & Registration REST API
-│ ├── hub.go # WebSocket Hub (managing clients and rooms)
-│ ├── rooms.go # Room management REST API
-│ └── websocket.go # WebSocket connection upgrader and pump logic
-├── models/
-│ ├── db_models.go # GORM structures (User, Room, Message, etc.)
-│ └── message.go # WebSocket JSON message structures
-├── static/
-│ ├── app.js # Client-side logic (WS connection, DOM manipulation)
-│ └── style.css # UI styling
-├── templates/
-│ └── index.html # Main single-page application layout
-├── main.go # Application entry point and router
-├── go.mod # Go module dependencies
-└── .gitignore # Ignored files
-\`\`\`
-
 ## ⚙️ Prerequisites
 
 - **Go** (v1.18 or higher)
