@@ -1,0 +1,46 @@
+# === Go (Скомпільовані файли та бінарники) ===
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Якщо ти назвеш свій зкомпільований файл "chat" або "realtime-chat" (Mac/Linux)
+/chat
+/realtime-chat
+/main
+
+# === Середовище та Секрети (ДУЖЕ ВАЖЛИВО) ===
+# Ніколи не зберігай паролі до БД чи JWT-ключі в публічному репозиторії!
+.env
+.env.*
+*.pem
+*.key
+
+# === Залежності ===
+# Директорія vendor (ігнорується, бо модулі керуються через go.mod)
+/vendor/
+go.work
+go.work.sum
+
+# === IDE та Редактори ===
+.idea/
+.vscode/
+*.swp
+*.swo
+.settings/
+
+# === Системні файли (Windows / macOS) ===
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# === Логи ===
+*.log

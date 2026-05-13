@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realtime Web Chat</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div id="auth-screen">
+      <div class="login-box">
+        <h2 id="auth-title">Вхід у чат</h2>
+        <input
+          type="email"
+          id="email-input"
+          placeholder="Електронна пошта"
+          required
+        />
+        <input
+          type="text"
+          id="username-input"
+          class="hidden"
+          placeholder="Ім'я користувача (логін)"
+          maxlength="20"
+        />
+        <input
+          type="password"
+          id="password-input"
+          placeholder="Пароль"
+          required
+        />
+        <div id="auth-error" class="error-msg hidden">Помилка</div>
+        <button id="auth-btn">Увійти</button>
+        <div class="auth-switch">
+          <span id="auth-switch-text">Ще немає акаунта?</span>
+          <a href="#" id="auth-switch-link">Зареєструватися</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard-screen" class="hidden">
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <h2>Мої кімнати</h2>
+          <div style="display: flex; align-items: center; gap: 15px">
+            <span style="color: #aaa; font-size: 0.9rem"
+              >Привіт,
+              <strong
+                id="current-username-display"
+                style="color: var(--accent-color)"
+              ></strong
+              >!</span
+            >
+            <button id="create-room-btn">Створити кімнату</button>
+            <button id="logout-btn" class="btn-secondary">Вийти</button>
+          </div>
+        </div>
+        <div id="room-cards" class="cards-grid">
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-screen" class="hidden">
+      <div class="chat-window">
+        <div class="chat-header" style="justify-content: space-between">
+          <div style="display: flex; align-items: center">
+            <button id="back-to-rooms-btn">🡠 Назад до кімнат</button>
+            <div>
+              <h2
+                id="current-room-title"
+                style="display: inline-block; margin-bottom: 0"
+              >
+                Загальний чат
+              </h2>
+              <span
+                id="current-room-passcode"
+                class="hidden"
+                style="
+                  margin-left: 10px;
+                  font-size: 0.85rem;
+                  color: #aaa;
+                  background: #333;
+                  padding: 3px 8px;
+                  border-radius: 4px;
+                "
+                >Код: <strong id="passcode-display"></strong
+              ></span>
+            </div>
+          </div>
+          <button
+            id="room-settings-btn"
+            class="hidden"
+            style="background: transparent; border: 1px solid #888; color: #ccc"
+          >
+            ⚙️ Налаштування
+          </button>
+        </div>
+
+        <div class="chat-layout">
+          <div class="main-chat">
+            <div id="chat-messages"></div>
+            <div class="chat-input-area">
+              <input
+                type="text"
+                id="message-input"
+                placeholder="Напишіть повідомлення..."
+                maxlength="500"
+              />
+              <button id="send-btn">Відправити</button>
+            </div>
+          </div>
+
+          <div class="participants-sidebar">
+            <div class="section-header collapsible-header" id="online-header">
+              <h3>Учасники (<span id="user-count">0</span>)</h3>
+              <span id="online-toggle-icon">▼</span>
+            </div>
+            <div id="online-container">
+              <input
+                type="text"
+                id="user-search-input"
+                placeholder="Пошук за логіном..."
+                class="sidebar-search"
+              />
+              <ul id="users-list" class="clickable-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="create-room-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Створити нову кімнату</h3>
+        <input
+          type="text"
+          id="new-room-name"
+          placeholder="Назва кімнати *"
+          required
+          maxlength="50"
+        />
+        <textarea
+          id="new-room-desc"
+          placeholder="Опис кімнати (необов'язково)"
+          maxlength="150"
+        ></textarea>
+        <input
+          type="text"
+          id="new-room-pass"
+          placeholder="Кодове слово (залиште пустим для відкритої)"
+        />
+        <div class="modal-actions">
+          <button id="cancel-create-btn" class="btn-secondary">
+            Скасувати
+          </button>
+          <button id="confirm-create-btn">Створити</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="join-room-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Вхід у закриту кімнату</h3>
+        <p
+          id="join-room-name-display"
+          style="margin-bottom: 15px; color: var(--accent-color)"
+        ></p>
+        <input
+          type="password"
+          id="join-room-pass"
+          placeholder="Введіть кодове слово *"
+        />
+        <div id="join-error" class="error-msg hidden"></div>
+        <div class="modal-actions">
+          <button id="cancel-join-btn" class="btn-secondary">Скасувати</button>
+          <button id="confirm-join-btn">Увійти</button>
+        </div>
+      </div>
+    </div>
+    <div id="room-settings-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Налаштування кімнати</h3>
+
+        <div style="margin-bottom: 20px">
+          <input
+            type="text"
+            id="edit-room-name"
+            placeholder="Назва кімнати *"
+          />
+          <textarea id="edit-room-desc" placeholder="Опис кімнати"></textarea>
+          <input
+            type="text"
+            id="edit-room-pass"
+            placeholder="Кодове слово (залиште пустим для відкритої)"
+          />
+          <button
+            id="save-room-settings-btn"
+            style="width: 100%; margin-bottom: 10px"
+          >
+            Зберегти зміни
+          </button>
+        </div>
+
+        <div style="margin-bottom: 20px">
+          <h4 style="margin-bottom: 10px; color: var(--accent-color)">
+            Керування учасниками
+          </h4>
+          <ul
+            id="manage-participants-list"
+            style="
+              list-style: none;
+              max-height: 150px;
+              overflow-y: auto;
+              background: #121212;
+              padding: 10px;
+              border-radius: 6px;
+              border: 1px solid var(--border-color);
+            "
+          >
+          </ul>
+        </div>
+
+        <div
+          style="border-top: 1px solid var(--border-color); padding-top: 15px"
+        >
+          <button
+            id="delete-room-btn"
+            style="
+              background-color: #ef4444;
+              color: white;
+              width: 100%;
+              margin-bottom: 10px;
+            "
+          >
+            Видалити кімнату назавжди
+          </button>
+          <button
+            id="close-settings-btn"
+            class="btn-secondary"
+            style="width: 100%"
+          >
+            Закрити налаштування
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="logout-confirm-modal" class="modal hidden">
+      <div class="modal-content" style="text-align: center">
+        <h3>Вихід з акаунта</h3>
+        <p style="margin-bottom: 20px; color: #ccc">
+          Ви дійсно хочете вийти зі свого акаунта?
+        </p>
+        <div class="modal-actions" style="justify-content: center">
+          <button id="cancel-logout-btn" class="btn-secondary">
+            Ні, залишитись
+          </button>
+          <button
+            id="confirm-logout-btn"
+            style="background-color: #ef4444; color: white"
+          >
+            Так, вийти
+          </button>
+        </div>
+      </div>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
